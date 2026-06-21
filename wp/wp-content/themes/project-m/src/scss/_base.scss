@@ -1,0 +1,316 @@
+// ============================================
+// 1. ПЕРЕМЕННЫЕ (VARIABLES)
+// ============================================
+// Цвета
+$color-primary: #ffc93c;
+$color-primary-hover: #396828;
+$color-text: #19191d;
+$color-text-second: #656569;
+$color-bg-light: #f4f4f4;
+$color-btn: #20a65c;
+$color-border: #4da3ff;
+$bg-menu: #fbfafa;
+$footer-bg: #2f2f3a;
+$path-images: "/sites/all/themes/vesta_theme/image";
+
+// ============================================
+// 2. ПРОСТРАНСТВО (СИСТЕМА ОТСТУПОВ 8PX)
+// ============================================
+$s-4px: 4px;
+$s-8px: 8px;
+$s-16px: 16px;
+$s-24px: 24px;
+$s-32px: 32px;
+$s-48px: 48px;
+$s-64px: 64px;
+$s-96px: 96px;
+
+// ============================================
+// 3. БРЕЙКПОИНТЫ
+// ============================================
+$screen-sm: 768px;
+$screen-md: 992px;
+$screen-lg: 1200px;
+
+// ============================================
+// 4. РАДИУС
+// ============================================
+$radius: 6px;
+
+// ============================================
+// 5. МИКСИНЫ АДАПТИВНОСТИ
+// ============================================
+
+// SCSS: используем @mixin и @include, правила передаём через @content
+@mixin responsive-sm {
+  @media (max-width: $screen-sm) {
+    @content;
+  }
+}
+
+@mixin responsive-md {
+  @media (max-width: $screen-md) {
+    @content;
+  }
+}
+
+@mixin responsive-lg {
+  @media (max-width: $screen-lg) {
+    @content;
+  }
+}
+
+// Универсальный миксин для адаптивного свойства
+@mixin adaptive($property, $desktop, $mobile) {
+  #{$property}: $desktop;
+
+  @include responsive-md {
+    #{$property}: $mobile;
+  }
+}
+
+// ============================================
+// 6. МИКСИНЫ FLEX
+// ============================================
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin gap($desktop, $mobile: null) {
+  gap: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      gap: $mobile;
+    }
+  }
+}
+
+// ---------- SPACING (АДАПТИВНЫЕ ОТСТУПЫ) ----------
+@mixin padding($desktop, $mobile: null) {
+  padding: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      padding: $mobile;
+    }
+  }
+}
+
+@mixin margin($desktop, $mobile: null) {
+  margin: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      margin: $mobile;
+    }
+  }
+}
+
+@mixin padding-y($desktop, $mobile: null) {
+  padding-top: $desktop;
+  padding-bottom: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      padding-top: $mobile;
+      padding-bottom: $mobile;
+    }
+  }
+}
+
+@mixin padding-x($desktop, $mobile: null) {
+  padding-left: $desktop;
+  padding-right: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      padding-left: $mobile;
+      padding-right: $mobile;
+    }
+  }
+}
+
+@mixin margin-top($desktop, $mobile: null) {
+  margin-top: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      margin-top: $mobile;
+    }
+  }
+}
+
+@mixin padding-top($desktop, $mobile: null) {
+  padding-top: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      padding-top: $mobile;
+    }
+  }
+}
+
+@mixin margin-bottom($desktop, $mobile: null) {
+  margin-bottom: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      margin-bottom: $mobile;
+    }
+  }
+}
+
+@mixin padding-bottom($desktop, $mobile: null) {
+  padding-bottom: $desktop;
+
+  @if $mobile != null {
+    @include responsive-md {
+      padding-bottom: $mobile;
+    }
+  }
+}
+
+// ============================================
+// 7. СЕТКА (GRID) ДЛЯ КАРТОЧЕК
+// ============================================
+.grid-cards {
+  display: grid;
+  gap: $s-16px;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 425px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: $screen-sm) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: $screen-lg) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.grid-cards--4-cols {
+  @media (min-width: $screen-lg) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+// ============================================
+// 8. ТИПОГРАФИКА
+// ============================================
+@mixin font-size-responsive($desktop, $mobile) {
+  font-size: $desktop;
+
+  @include responsive-md {
+    font-size: $mobile;
+  }
+}
+
+.h1 {
+  @include font-size-responsive(44px, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.h2 {
+  @include font-size-responsive(36px, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.s1 {
+  @include font-size-responsive(26px, 20px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+// Утилитарные классы для текста
+.text-sm {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.text-base {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.text-lg {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.text-xl {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.text-xxl {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.text-26 {
+  font-size: 26px;
+}
+
+// ============================================
+// 9. КНОПКИ
+// ============================================
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $s-8px;
+  min-width: 200px;
+  height: $s-48px;
+  border: 1px solid $color-btn;
+  border-radius: $radius;
+  background: $color-btn;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: inherit;
+    color: $color-btn;
+    border: 1px solid $color-btn;
+  }
+}
+
+// ============================================
+// 10. ССЫЛКИ
+// ============================================
+@mixin link-clean($color, $color-hover) {
+  background: none;
+  border: none;
+  padding: 0;
+  color: $color;
+  text-decoration: underline;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: $color-hover;
+  }
+}
+
+.animated_icon {
+  transition: 0.5s transform ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}

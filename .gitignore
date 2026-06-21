@@ -1,19 +1,20 @@
 # DDEV
 .ddev/
 
-# Ядро WordPress (оно скачивается отдельно)
-wp/
+# Ядро WordPress
+wp/*
 !wp/wp-content/
-
-# Внутри wp-content — только своя тема и плагины
+wp/wp-content/*
+!wp/wp-content/themes/
 wp/wp-content/themes/*
 !wp/wp-content/themes/project-m/
-wp/wp-content/plugins/*
-wp/wp-content/uploads/
+
+# Тема — зависимости и сборка (НЕ ОТСЛЕЖИВАТЬ)
+wp/wp-content/themes/project-m/node_modules/
+wp/wp-content/themes/project-m/dist/
+wp/wp-content/themes/project-m/package-lock.json
 
 # Системное
 .DS_Store
 Thumbs.db
 *.log
-node_modules/
-vendor/
