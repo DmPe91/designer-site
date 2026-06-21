@@ -1,0 +1,19 @@
+# DDEV
+.ddev/
+
+# Ядро WordPress (оно скачивается отдельно)
+wp/
+!wp/wp-content/
+
+# Внутри wp-content — только своя тема и плагины
+wp/wp-content/themes/*
+!wp/wp-content/themes/project-m/
+wp/wp-content/plugins/*
+wp/wp-content/uploads/
+
+# Системное
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+vendor/
