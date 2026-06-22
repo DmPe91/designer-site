@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "autoprefixer": "^10.5.0",
     "sass-embedded": "^1.100.0",
     "vite": "^8.0.16"
   }
