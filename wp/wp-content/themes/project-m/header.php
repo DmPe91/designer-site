@@ -8,58 +8,109 @@
 <body <?php body_class(); ?>>
 
 <header class="site-header">
-    <div class="container">
-        <!-- ЛОГОТИП -->
-        <div class="site-header__logo">
-            <?php if (has_custom_logo()): ?>
-                <?php the_custom_logo(); ?>
-            <?php else: ?>
-                <a href="<?php echo home_url(); ?>"><?php bloginfo('name'); ?></a>
-            <?php endif; ?>
-        </div>
 
-        <!-- МЕНЮ -->
-        <nav class="site-header__nav">
+    <!-- ВЕРХНЯЯ ПОЛОСКА (телефон + соцсети, скрыта на мобильных) -->
+    <div class="site-header__top hidden-mobile">
+        <div class="container">
+          <?php 
+           $phone = get_settings_field('phone');
+           if ($phone): ?>
+            <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>">
+             <?php echo esc_html($phone); ?>
+            </a>
+          <?php endif; ?>
+
+            <div class="site-header__socials">
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'social-menu',
+                    'container'      => false,
+                    'menu_class'     => 'social-menu',
+                    'walker'         => new Project_M_Social_Walker(),
+                    'fallback_cb'    => false,
+                ));
+                ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ХЕДЕР -->
+    <div class="site-header__main">
+        <div class="container">
+            <div class="site-header__logo">
+                <?php if (has_custom_logo()): ?>
+                    <?php the_custom_logo(); ?>
+                <?php else: ?>
+                    <a href="<?php echo home_url(); ?>"><?php bloginfo('name'); ?></a>
+                <?php endif; ?>
+            </div>
+
+            <!-- Десктопное меню -->
+            <nav class="site-header__nav hidden-mobile">
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'main-menu',
+                    'container'      => false,
+                    'menu_class'     => 'site-nav',
+                    'fallback_cb'    => false,
+                ));
+                ?>
+            </nav>
+
+            <!-- Кнопка CTA (десктоп) -->
+            <button class="btn btn--primary hidden-mobile" data-modal="callback">Обсудить проект</button>
+
+            <!-- Бургер (только на мобильных) -->
+            <button class="burger visible-mobile" aria-label="Открыть меню" aria-expanded="false">
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- OFFCANVAS (мобильное меню) -->
+    <div class="offcanvas" id="offcanvas-menu" aria-hidden="true">
+        <div class="offcanvas__header">
+            <button class="offcanvas__close" aria-label="Закрыть меню">&times;</button>
+        </div>
+        <nav class="offcanvas__nav">
             <?php
             wp_nav_menu(array(
                 'theme_location' => 'main-menu',
                 'container'      => false,
-                'menu_class'     => 'site-nav',
+                'menu_class'     => 'offcanvas-menu',
                 'fallback_cb'    => false,
             ));
             ?>
         </nav>
+        <div class="offcanvas__contacts">
+            <?php 
+              $phone = get_settings_field('phone');
+              if ($phone): ?>
+              <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>">
+               <?php echo esc_html($phone); ?>
+              </a>
+            <?php endif; ?>
 
-        <!-- КОНТАКТЫ -->
-        <div class="site-header__contacts">
-            <?php if ($phone = get_field_safe('phone')): ?>
-                <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>" class="contact-link">
-                    <?php echo esc_html($phone); ?>
-                </a>
-            <?php endif; ?>
-            <?php if ($email = get_field_safe('email')): ?>
-                <a href="mailto:<?php echo esc_attr($email); ?>" class="contact-link">
-                    <?php echo esc_html($email); ?>
-                </a>
-            <?php endif; ?>
+            <div class="offcanvas__socials">
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'social-menu',
+                    'container'      => false,
+                    'menu_class'     => 'offcanvas-socials',
+                    'walker'         => new Project_M_Social_Walker(),
+                    'fallback_cb'    => false,
+                ));
+                ?>
+            </div>
         </div>
-
-        <!-- СОЦСЕТИ -->
-        <div class="site-header__socials">
-            <?php if ($tg = get_field_safe('telegram')): ?>
-                <a href="<?php echo esc_url($tg); ?>" target="_blank" rel="noopener" class="social-icon social-icon--tg">TG</a>
-            <?php endif; ?>
-            <?php if ($wa = get_field_safe('whatsapp')): ?>
-                <a href="<?php echo esc_url($wa); ?>" target="_blank" rel="noopener" class="social-icon social-icon--wa">WA</a>
-            <?php endif; ?>
-            <?php if ($vk = get_field_safe('vkontakte')): ?>
-                <a href="<?php echo esc_url($vk); ?>" target="_blank" rel="noopener" class="social-icon social-icon--vk">VK</a>
-            <?php endif; ?>
-        </div>
-
-        <!-- КНОПКА ФОС (заглушка) -->
-        <button class="btn btn--callback" data-modal="callback">Заказать звонок</button>
+        <button class="btn btn--primary offcanvas__cta" data-modal="callback">Обсудить проект</button>
     </div>
+
+    <!-- Оверлей (затемнение фона при открытом offcanvas) -->
+    <div class="offcanvas-overlay"></div>
+
 </header>
 
-<main class="site-main"></main>
+<main class="site-main">

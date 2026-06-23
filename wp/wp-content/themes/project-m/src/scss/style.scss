@@ -1,5 +1,28 @@
-@use "base";
+@use "base" as *;
 body {
   background: black;
-  color: red;
+  color: $color-primary;
+}
+//////HEADER
+.site-header__top {
+  .container {
+    @include flex-between;
+  }
+}
+.site-header__socials {
+  ul.social-menu {
+    @include flex-between;
+    gap: $s-8px;
+    list-style-type: none;
+  }
+  a {
+    color: $color-primary;
+    span {
+      display: none;
+    }
+    svg {
+      width: $s-24px;
+      height: $s-24px;
+    }
+  }
 }

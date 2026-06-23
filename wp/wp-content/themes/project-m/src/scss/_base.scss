@@ -2,7 +2,7 @@
 // 1. ПЕРЕМЕННЫЕ (VARIABLES)
 // ============================================
 // Цвета
-$color-primary: #ffc93c;
+$color-primary: #40e0d0;
 $color-primary-hover: #396828;
 $color-text: #19191d;
 $color-text-second: #656569;
@@ -313,4 +313,166 @@ $radius: 6px;
   &:hover {
     transform: scale(1.1);
   }
+}
+// ============================================
+// УТИЛИТЫ: СКРЫТИЕ/ПОКАЗ НА МОБИЛЬНЫХ
+// ============================================
+.hidden-mobile {
+  @include responsive-md {
+    display: none !important;
+  }
+}
+
+.visible-mobile {
+  display: none;
+
+  @include responsive-md {
+    display: flex;
+  }
+}
+
+// ============================================
+// БУРГЕР
+// ============================================
+.burger {
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  z-index: 1001;
+
+  &__line {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: $color-text;
+    transition: 0.3s;
+  }
+
+  // Анимация в крестик (добавим класс .open через JS)
+  &.open &__line:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+  &.open &__line:nth-child(2) {
+    opacity: 0;
+  }
+  &.open &__line:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+  }
+}
+
+// ============================================
+// OFFCANVAS
+// ============================================
+.offcanvas {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 320px;
+  max-width: 85vw;
+  height: 100vh;
+  height: 100dvh; // для iOS
+  background: #fff;
+  z-index: 1000;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  padding: $s-24px;
+  display: flex;
+  flex-direction: column;
+
+  &.open {
+    transform: translateX(0);
+  }
+
+  &__header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: $s-24px;
+  }
+
+  &__close {
+    background: none;
+    border: none;
+    font-size: 32px;
+    cursor: pointer;
+    color: $color-text;
+    line-height: 1;
+  }
+
+  &__nav {
+    margin-bottom: $s-32px;
+  }
+
+  &__contacts {
+    margin-top: auto;
+    margin-bottom: $s-16px;
+  }
+
+  &__phone {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: $s-16px;
+    color: $color-text;
+    text-decoration: none;
+  }
+
+  &__cta {
+    width: 100%;
+  }
+}
+
+// Меню внутри offcanvas
+.offcanvas-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    border-bottom: 1px solid #eee;
+  }
+
+  a {
+    display: block;
+    padding: $s-16px 0;
+    text-decoration: none;
+    color: $color-text;
+    font-size: 18px;
+    font-weight: 500;
+  }
+}
+
+// Соцсети внутри offcanvas
+.offcanvas-socials {
+  display: flex;
+  list-style: none;
+  gap: $s-16px;
+  padding: 0;
+  margin: 0;
+}
+
+// ============================================
+// ОВЕРЛЕЙ
+// ============================================
+.offcanvas-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+// Блокируем скролл страницы при открытом меню
+body.menu-open {
+  overflow: hidden;
 }
