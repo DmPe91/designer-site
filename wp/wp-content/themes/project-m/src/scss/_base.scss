@@ -1,18 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap");
 // ============================================
 // 1. ПЕРЕМЕННЫЕ (VARIABLES)
 // ============================================
 // Цвета
 $color-primary: #40e0d0;
-$color-primary-hover: #396828;
+$color-primary-hover: #f5f5dc;
 $color-text: #19191d;
 $color-text-second: #656569;
 $color-bg-light: #f4f4f4;
-$color-btn: #20a65c;
+$color-btn: #40e0d0;
 $color-border: #4da3ff;
 $bg-menu: #fbfafa;
 $footer-bg: #2f2f3a;
 $path-images: "/sites/all/themes/vesta_theme/image";
-
+$font-family_text: "Onest", sans-serif;
 // ============================================
 // 2. ПРОСТРАНСТВО (СИСТЕМА ОТСТУПОВ 8PX)
 // ============================================
@@ -222,7 +223,7 @@ $radius: 6px;
   }
 }
 
-.h1 {
+@mixin h1 {
   @include font-size-responsive(44px, 32px);
   font-weight: 700;
   line-height: 1.2;
@@ -245,13 +246,21 @@ $radius: 6px;
   font-size: 14px;
   line-height: 1.5;
 }
-.text-base {
+@mixin text-base {
   font-size: 16px;
   line-height: 1.6;
 }
-.text-lg {
+
+.text-base {
+  @include text-base;
+}
+@mixin text-lg {
   font-size: 18px;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+.text-lg {
+  @include text-base;
 }
 .text-xl {
   font-size: 20px;
@@ -288,6 +297,28 @@ $radius: 6px;
     background: inherit;
     color: $color-btn;
     border: 1px solid $color-btn;
+    height: $s-48px;
+  }
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  height: $s-48px;
+  text-decoration: none;
+}
+.btn--primary {
+  border: 1px solid $color-btn;
+  background: $color-btn;
+  color: $color-primary-hover;
+  &:hover {
+    border: 1px solid $color-primary-hover;
+    background: $color-primary-hover;
+    color: $color-text;
   }
 }
 
@@ -475,4 +506,18 @@ $radius: 6px;
 // Блокируем скролл страницы при открытом меню
 body.menu-open {
   overflow: hidden;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 $s-16px;
+}
+
+.container--small {
+  max-width: 800px; // для текстовых страниц (Обо мне, FAQ)
+}
+
+.container--wide {
+  max-width: 1400px; // для портфолио с крупными карточками
 }

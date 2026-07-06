@@ -45,3 +45,24 @@ if (burger && offcanvas && overlay) {
     }
   });
 }
+// ============================================
+// FIXED HEADER
+// ============================================
+//const header = document.querySelector(".site-header");
+//const headerTop = document.querySelector(".site-header__top");
+
+//if (header) {
+//  const headerHeight = header.offsetHeight;
+//  const headerTopHeight = headerTop ? headerTop.offsetHeight : 0;
+//  const totalHeight = headerHeight + headerTopHeight;
+
+//  window.addEventListener("scroll", () => {
+//    if (window.scrollY >= 10 && window.innerWidth > 993) {
+//      header.classList.add("fixed_header");
+//      document.querySelector("main").style.paddingTop = totalHeight + "px";
+//    } else {
+//      header.classList.remove("fixed_header");
+//      document.querySelector("main").style.paddingTop = "0";
+//    }
+//  });
+//}

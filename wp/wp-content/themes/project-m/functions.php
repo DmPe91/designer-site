@@ -71,6 +71,13 @@ function project_m_scripts() {
     wp_enqueue_script('project-m-script', get_template_directory_uri() . '/dist/js/main.js', array(), '1.0.0', true);
 }
 add_action('wp_enqueue_scripts', 'project_m_scripts');
+// Подключаем main.js как модуль
+add_filter('script_loader_tag', function($tag, $handle) {
+    if ($handle === 'project-m-script') {
+        return str_replace('<script ', '<script type="module" ', $tag);
+    }
+    return $tag;
+}, 10, 2);
 
 function project_m_post_types() {
     // ============================================
@@ -151,6 +158,29 @@ function project_m_post_types() {
         'exclude_from_search' => true,
         'publicly_queryable'  => false,
     ));
+
+    // ============================================
+// СЛАЙДЫ ГЛАВНОГО БАННЕРА
+// ============================================
+    register_post_type('slide', array(
+    'label'               => 'Слайды',
+    'labels'              => array(
+        'name'          => 'Слайды',
+        'singular_name' => 'Слайд',
+        'add_new'       => 'Добавить слайд',
+        'add_new_item'  => 'Добавить новый слайд',
+        'edit_item'     => 'Редактировать слайд',
+    ),
+    'public'              => false,     // Не публичный (нет отдельных страниц)
+    'show_ui'             => true,      // Виден в админке
+    'show_in_menu'        => true,
+    'menu_position'       => 5,         // Высоко в меню
+    'menu_icon'           => 'dashicons-images-alt2',
+    'supports'            => array('title', 'thumbnail'),
+    'has_archive'         => false,
+    'exclude_from_search' => true,
+    'publicly_queryable'  => false,
+));
 }
 add_action('init', 'project_m_post_types');
 
