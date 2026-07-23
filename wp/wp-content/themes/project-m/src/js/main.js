@@ -1,5 +1,15 @@
-console.log("Project M ready");
+// 1. Импортируем сам Swiper
+import Swiper from "swiper";
 
+// 2. Импортируем модули (обрати внимание на путь 'swiper/modules')
+import { Navigation, Pagination } from "swiper/modules";
+
+// 3. Импортируем стили
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+
+// ... дальше идёт твой код инициализации слайдера
 // ============================================
 // OFFCANVAS MENU
 // ============================================
@@ -43,6 +53,51 @@ if (burger && offcanvas && overlay) {
     if (e.key === "Escape" && offcanvas.classList.contains("open")) {
       closeMenu();
     }
+  });
+}
+
+const sliderContainer = document.querySelector(".projects-slider");
+
+if (sliderContainer) {
+  // Считаем реальное количество слайдов
+  const totalSlides = sliderContainer.querySelectorAll(".swiper-slide").length;
+
+  // ГЛАВНОЕ ПРАВИЛО: loop можно включать только если слайдов строго больше, чем slidesPerView
+  // На десктопе у нас будет 3 слайда. Значит, loop включаем только если проектов > 3.
+  const enableLoop = totalSlides > 3;
+
+  const swiper = new Swiper(".projects-slider", {
+    modules: [Navigation, Pagination],
+
+    // Базовые настройки (мобильные)
+    slidesPerView: 1,
+    spaceBetween: 20,
+    loop: totalSlides > 1, // На мобильном loop работает, если слайдов > 1
+
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
+    },
+    pagination: {
+      el: ".swiper-pagination",
+      clickable: true,
+      // Скрываем точки, если слайд всего один
+      hideOnClick: totalSlides <= 1,
+    },
+
+    // Адаптивность
+    breakpoints: {
+      768: {
+        slidesPerView: 2,
+        spaceBetween: 30,
+        loop: totalSlides > 2, // На планшете loop, если слайдов > 2
+      },
+      1200: {
+        slidesPerView: 3,
+        spaceBetween: 30,
+        loop: enableLoop, // На десктопе loop ТОЛЬКО если проектов > 3
+      },
+    },
   });
 }
 // ============================================

@@ -188,7 +188,7 @@ $radius: 6px;
 // ============================================
 // 7. СЕТКА (GRID) ДЛЯ КАРТОЧЕК
 // ============================================
-.grid-cards {
+@mixin grid-cards {
   display: grid;
   gap: $s-16px;
   grid-template-columns: 1fr;

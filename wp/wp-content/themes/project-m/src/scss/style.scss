@@ -171,3 +171,10 @@ header {
     max-width: 320px;
   }
 }
+//// PROJECTS
+.projects-slider {
+  .swiper-wrapper {
+    display: flex;
+    gap: $s-16px;
+  }
+}

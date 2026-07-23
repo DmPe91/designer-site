@@ -161,6 +161,17 @@ $projects_query = new WP_Query(array(
 ));
 ?>
 
+<?php
+// Получаем 6 последних проектов
+$projects_query = new WP_Query(array(
+    'post_type'      => 'project',
+    'posts_per_page' => 6,
+    'post_status'    => 'publish',
+    'orderby'        => 'date',
+    'order'          => 'DESC',
+));
+?>
+
 <?php if ($projects_query->have_posts()): ?>
 <section class="portfolio">
     <div class="container">
@@ -168,21 +179,18 @@ $projects_query = new WP_Query(array(
         <!-- Заголовок блока -->
         <div class="portfolio__header">
             <h2 class="portfolio__title h2">Мои проекты</h2>
-            <a href="<?php echo esc_url(get_post_type_archive_link('project')); ?>" class="portfolio__all">
-                Смотреть все →
-            </a>
         </div>
         
         <!-- Сетка карточек -->
-        <div class="portfolio__grid">
-            <?php while ($projects_query->have_posts()): $projects_query->the_post(); 
-                $cover = get_field('project_cover');
-                $client = get_field('project_client');
-                $marketplace = get_field('project_marketplace');
-            ?>
+       <div class="projects-slider swiper">
+    <div class="swiper-wrapper">
+        <?php while ($projects_query->have_posts()): $projects_query->the_post(); 
+            $cover = get_field('project_img');
+            $client = get_field('project_client');
+            $marketplace = get_field('project_marketplace');
+        ?>
+            <div class="swiper-slide">
                 <a href="<?php the_permalink(); ?>" class="portfolio-card">
-                    
-                    <!-- Изображение -->
                     <?php if ($cover): ?>
                         <div class="portfolio-card__image">
                             <?php echo wp_get_attachment_image(
@@ -194,35 +202,35 @@ $projects_query = new WP_Query(array(
                                     'class'   => 'portfolio-card__img'
                                 )
                             ); ?>
-                            
-                            <!-- Оверлей при наведении -->
                             <div class="portfolio-card__overlay">
                                 <span class="portfolio-card__view">Смотреть проект</span>
                             </div>
                         </div>
                     <?php else: ?>
-                        <!-- Заглушка, если нет обложки -->
                         <div class="portfolio-card__image portfolio-card__image--placeholder">
                             <span>Нет изображения</span>
                         </div>
                     <?php endif; ?>
                     
-                    <!-- Контент карточки -->
                     <div class="portfolio-card__content">
                         <?php if ($marketplace): ?>
                             <span class="portfolio-card__tag"><?php echo esc_html($marketplace); ?></span>
                         <?php endif; ?>
-                        
                         <h3 class="portfolio-card__title"><?php the_title(); ?></h3>
-                        
                         <?php if ($client): ?>
                             <p class="portfolio-card__client"><?php echo esc_html($client); ?></p>
                         <?php endif; ?>
                     </div>
-                    
                 </a>
-            <?php endwhile; ?>
-        </div>
+            </div>
+        <?php endwhile; ?>
+    </div>
+    
+    <!-- Элементы управления — ВНЕ swiper-wrapper, но ВНУТРИ .projects-slider -->
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"><---</div>
+    <div class="swiper-button-next">-></div>
+</div>
         
         <!-- Кнопка "Смотреть все" (дублируем внизу для удобства) -->
         <div class="portfolio__footer">
@@ -234,8 +242,7 @@ $projects_query = new WP_Query(array(
     </div>
 </section>
 <?php wp_reset_postdata(); // Обязательно! ?>
-<?php endif; ?>
-
+<?php endif; ?>;
 <?php get_footer(); ?>
   <!-- Обо мне -->
   <!-- Услуги -->
