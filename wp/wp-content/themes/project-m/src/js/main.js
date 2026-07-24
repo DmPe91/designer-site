@@ -59,46 +59,233 @@ if (burger && offcanvas && overlay) {
 const sliderContainer = document.querySelector(".projects-slider");
 
 if (sliderContainer) {
-  // Считаем реальное количество слайдов
   const totalSlides = sliderContainer.querySelectorAll(".swiper-slide").length;
-
-  // ГЛАВНОЕ ПРАВИЛО: loop можно включать только если слайдов строго больше, чем slidesPerView
-  // На десктопе у нас будет 3 слайда. Значит, loop включаем только если проектов > 3.
-  const enableLoop = totalSlides > 3;
 
   const swiper = new Swiper(".projects-slider", {
     modules: [Navigation, Pagination],
-
-    // Базовые настройки (мобильные)
     slidesPerView: 1,
-    spaceBetween: 20,
-    loop: totalSlides > 1, // На мобильном loop работает, если слайдов > 1
-
+    spaceBetween: 16, // <-- Отступ для мобильных (заменяет твой gap)
+    loop: totalSlides > 1,
     navigation: {
       nextEl: ".swiper-button-next",
       prevEl: ".swiper-button-prev",
     },
-    pagination: {
-      el: ".swiper-pagination",
-      clickable: true,
-      // Скрываем точки, если слайд всего один
-      hideOnClick: totalSlides <= 1,
-    },
-
-    // Адаптивность
     breakpoints: {
       768: {
         slidesPerView: 2,
-        spaceBetween: 30,
-        loop: totalSlides > 2, // На планшете loop, если слайдов > 2
+        spaceBetween: 24, // <-- Отступ для планшета
+        loop: totalSlides > 2,
       },
       1200: {
         slidesPerView: 3,
-        spaceBetween: 30,
-        loop: enableLoop, // На десктопе loop ТОЛЬКО если проектов > 3
+        spaceBetween: 30, // <-- Отступ для десктопа
+        loop: totalSlides > 3,
       },
     },
   });
+}
+
+const sliderServices = document.querySelector(".services__slider");
+
+if (sliderServices) {
+  const totalSlides = sliderServices.querySelectorAll(".swiper-slide").length;
+
+  const swiper = new Swiper(".services__slider", {
+    modules: [Navigation, Pagination],
+    slidesPerView: 1,
+    spaceBetween: 16, // <-- Отступ для мобильных (заменяет твой gap)
+    loop: totalSlides > 1,
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev",
+    },
+    breakpoints: {
+      768: {
+        slidesPerView: 2,
+        spaceBetween: 24, // <-- Отступ для планшета
+        loop: totalSlides > 2,
+      },
+      1200: {
+        slidesPerView: 3,
+        spaceBetween: 30, // <-- Отступ для десктопа
+        loop: totalSlides > 3,
+      },
+    },
+  });
+}
+
+// ==========================================
+// ФОРМА ЗАКАЗА УСЛУГИ (AJAX) + ИСПРАВЛЕНИЕ A11Y
+// ==========================================
+const modal = document.getElementById("orderModal");
+const openBtns = document.querySelectorAll(".js-open-modal");
+
+// Переменная для запоминания кнопки, которая открыла модалку
+let lastFocusedElement = null;
+
+if (modal && openBtns.length > 0) {
+  const closeBtn = document.querySelector(".modal-close");
+  const serviceNameDisplay = document.getElementById("modal-service-name");
+  const serviceNameInput = document.getElementById("form-service-name");
+  const form = document.getElementById("serviceOrderForm");
+  const formStatus = document.getElementById("formStatus");
+  const submitBtn = document.getElementById("submitBtn");
+  const body = document.body;
+
+  console.log("Модалка инициализирована успешно!");
+
+  // Открытие модалки
+  function openModal(serviceName, triggerElement) {
+    // 1. ЗАПОМИНАЕМ элемент, на который нажали
+    lastFocusedElement = triggerElement;
+
+    if (serviceName) {
+      serviceNameDisplay.textContent = serviceName;
+      serviceNameInput.value = serviceName;
+    }
+
+    modal.classList.add("is-active");
+    body.classList.add("modal-open");
+    modal.setAttribute("aria-hidden", "false");
+
+    if (form) {
+      form.reset();
+    }
+    if (formStatus) {
+      formStatus.innerHTML = "";
+      formStatus.className = "form-status";
+    }
+  }
+
+  // Закрытие модалки
+  function closeModal() {
+    modal.classList.remove("is-active");
+    body.classList.remove("modal-open");
+    modal.setAttribute("aria-hidden", "true");
+
+    // 2. ВОЗВРАЩАЕМ ФОКУС на кнопку, которая открыла модалку
+    if (lastFocusedElement) {
+      lastFocusedElement.focus();
+    }
+  }
+
+  // Обработчики открытия
+  openBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const serviceName = btn.getAttribute("data-service");
+      // Передаём саму кнопку (btn) вторым аргументом
+      openModal(serviceName, btn);
+      console.log("Модалка сработала");
+    });
+  });
+
+  // Обработчики закрытия
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeModal);
+  }
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("is-active")) {
+      closeModal();
+    }
+  });
+
+  // ==========================================
+  // ОТПРАВКА ФОРМЫ ЧЕРЕЗ AJAX
+  // ==========================================
+  if (form && submitBtn && formStatus) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      document
+        .querySelectorAll(".form-error")
+        .forEach((el) => (el.textContent = ""));
+      formStatus.innerHTML = "";
+      formStatus.className = "form-status";
+
+      const name = form.querySelector('[name="name"]').value.trim();
+      const contact = form.querySelector('[name="contact"]').value.trim();
+
+      let hasError = false;
+
+      if (!name) {
+        showError(form.querySelector('[name="name"]'), "Введите имя");
+        hasError = true;
+      }
+
+      if (!contact) {
+        showError(form.querySelector('[name="contact"]'), "Введите контакт");
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      submitBtn.disabled = true;
+      submitBtn.querySelector(".btn-text").style.display = "none";
+      submitBtn.querySelector(".btn-loader").style.display = "inline";
+
+      const formData = new FormData(form);
+      formData.append("action", "submit_service_order");
+
+      if (typeof serviceFormAjax !== "undefined" && serviceFormAjax.nonce) {
+        formData.append("nonce", serviceFormAjax.nonce);
+      }
+
+      try {
+        const response = await fetch(serviceFormAjax.ajaxurl, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          formStatus.textContent = data.data.message;
+          formStatus.classList.add("form-status--success");
+          form.reset();
+
+          setTimeout(() => {
+            closeModal();
+          }, 3000);
+        } else {
+          formStatus.textContent = data.data.message;
+          formStatus.classList.add("form-status--error");
+        }
+      } catch (error) {
+        console.error("Ошибка AJAX:", error);
+        formStatus.textContent =
+          "Произошла ошибка. Пожалуйста, попробуйте позже.";
+        formStatus.classList.add("form-status--error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.querySelector(".btn-text").style.display = "inline";
+        submitBtn.querySelector(".btn-loader").style.display = "none";
+      }
+    });
+
+    function showError(input, message) {
+      const errorSpan = input.parentElement.querySelector(".form-error");
+      if (errorSpan) {
+        errorSpan.textContent = message;
+      }
+      input.classList.add("input-error");
+
+      input.addEventListener(
+        "input",
+        () => {
+          input.classList.remove("input-error");
+        },
+        { once: true },
+      );
+    }
+  }
 }
 // ============================================
 // FIXED HEADER

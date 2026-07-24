@@ -71,7 +71,8 @@
                 "Одежда": "Одежда",
                 "Техника": "Техника",
                 "Косметика": "Косметика",
-                "IT": "IT"
+                "IT": "IT",
+                "Посуда": "Посуда"
             },
             "default_value": [],
             "return_format": "value",
@@ -130,6 +131,27 @@
             "mime_types": "",
             "allow_in_bindings": 0,
             "preview_size": "medium"
+        },
+        {
+            "key": "field_6a630ba7e2a57",
+            "label": "Краткое описание",
+            "name": "project_description_front",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "rows": "",
+            "placeholder": "",
+            "new_lines": ""
         }
     ],
     "location": [
@@ -153,5 +175,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1783350267
+    "modified": 1784876187
 }

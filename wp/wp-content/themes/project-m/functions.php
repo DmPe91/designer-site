@@ -67,11 +67,19 @@ function get_settings_field($field_name, $default = '') {
 // 6. СТИЛИ И СКРИПТЫ
 // ============================================
 function project_m_scripts() {
+    // 1. ПОДКЛЮЧАЕМ CSS SWIPER ПРЯМО ИЗ CDN (или из node_modules, если настроено)
+    // Это гарантирует, что стили загрузятся на 100%
+    ///wp_enqueue_style('swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', array(), '11.0.0');
+
+    // 2. Твои основные стили
     wp_enqueue_style('project-m-style', get_template_directory_uri() . '/dist/css/style.css', array(), '1.0.0');
+    
+    // 3. Твой JS (с type="module")
     wp_enqueue_script('project-m-script', get_template_directory_uri() . '/dist/js/main.js', array(), '1.0.0', true);
 }
 add_action('wp_enqueue_scripts', 'project_m_scripts');
-// Подключаем main.js как модуль
+
+// Подключаем main.js как модуль (твой существующий код)
 add_filter('script_loader_tag', function($tag, $handle) {
     if ($handle === 'project-m-script') {
         return str_replace('<script ', '<script type="module" ', $tag);
@@ -93,7 +101,7 @@ function project_m_post_types() {
             'edit_item'     => 'Редактировать услугу',
         ),
         'public'      => true,
-        'supports'    => array('title', 'editor', 'thumbnail', 'excerpt'),
+        'supports'    => array('title'),
         'menu_icon'   => 'dashicons-hammer',
         'has_archive' => true,
         'rewrite'     => array('slug' => 'services'),
@@ -184,3 +192,89 @@ function project_m_post_types() {
 }
 add_action('init', 'project_m_post_types');
 
+// ============================================
+// ОБРАБОТКА ФОРМЫ ЗАКАЗА УСЛУГИ (AJAX)
+// ============================================
+
+// 1. Регистрируем обработчики для авторизованных и неавторизованных пользователей
+add_action('wp_ajax_submit_service_order', 'handle_service_order_form');
+add_action('wp_ajax_nopriv_submit_service_order', 'handle_service_order_form');
+
+function handle_service_order_form() {
+    // 2. Проверка nonce (защита от CSRF-атак)
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'service_order_nonce')) {
+        wp_send_json_error([
+            'message' => 'Ошибка безопасности. Обновите страницу и попробуйте снова.'
+        ]);
+    }
+
+    // 3. Honeypot-защита от ботов (скрытое поле должно быть пустым)
+    if (!empty($_POST['website_url'])) {
+        wp_send_json_error([
+            'message' => 'Обнаружена подозрительная активность.'
+        ]);
+    }
+
+    // 4. Получаем и очищаем данные
+    $name = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : '';
+    $contact = isset($_POST['contact']) ? sanitize_text_field($_POST['contact']) : '';
+    $service = isset($_POST['service']) ? sanitize_text_field($_POST['service']) : '';
+    $message = isset($_POST['message']) ? sanitize_textarea_field($_POST['message']) : '';
+
+    // 5. Валидация обязательных полей
+    if (empty($name) || empty($contact)) {
+        wp_send_json_error([
+            'message' => 'Пожалуйста, заполните все обязательные поля.'
+        ]);
+    }
+
+    // 6. Валидация формата контакта (телефон или Telegram)
+    if (!preg_match('/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/', $contact) 
+        && !preg_match('/^@?[a-zA-Z0-9_]{5,32}$/', $contact)) {
+        wp_send_json_error([
+            'message' => 'Пожалуйста, укажите корректный телефон или Telegram.'
+        ]);
+    }
+
+    // 7. Формируем письмо
+    $to = get_option('admin_email'); // Или укажи свой email: 'your@email.com'
+    $subject = 'Новая заявка на услугу: ' . $service;
+    
+    $body = "Получена новая заявка с сайта:\n\n";
+    $body .= "Имя: $name\n";
+    $body .= "Контакт: $contact\n";
+    $body .= "Услуга: $service\n";
+    if (!empty($message)) {
+        $body .= "Комментарий: $message\n";
+    }
+    $body .= "\n---\n";
+    $body .= "Дата: " . current_time('mysql') . "\n";
+    $body .= "IP: " . $_SERVER['REMOTE_ADDR'];
+
+    $headers = array(
+        'Content-Type: text/plain; charset=UTF-8',
+        'From: ' . get_bloginfo('name') . ' <noreply@' . $_SERVER['HTTP_HOST'] . '>'
+    );
+
+    // 8. Отправляем письмо
+    $mail_sent = wp_mail($to, $subject, $body, $headers);
+
+    if ($mail_sent) {
+        wp_send_json_success([
+            'message' => 'Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время.'
+        ]);
+    } else {
+        wp_send_json_error([
+            'message' => 'Произошла ошибка при отправке. Пожалуйста, попробуйте позже или свяжитесь с нами напрямую.'
+        ]);
+    }
+}
+
+// 9. Локализация JS (передаём ajaxurl и nonce в JavaScript)
+add_action('wp_enqueue_scripts', 'localize_service_form_script');
+function localize_service_form_script() {
+    wp_localize_script('project-m-script', 'serviceFormAjax', array(
+        'ajaxurl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('service_order_nonce')
+    ));
+}

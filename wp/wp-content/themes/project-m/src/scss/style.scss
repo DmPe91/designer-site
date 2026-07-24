@@ -1,4 +1,7 @@
 @use "base" as *;
+@use "swiper/css" as *;
+@use "swiper/css/navigation" as *;
+@use "swiper/css/pagination" as *;
 body {
   background: $color-text;
   color: $color-primary;
@@ -172,9 +175,358 @@ header {
   }
 }
 //// PROJECTS
-.projects-slider {
-  .swiper-wrapper {
+.portfolio-card {
+  @include flex-column;
+  gap: $s-8px;
+  text-decoration: none;
+  &__image {
+    position: relative;
+    overflow: hidden;
+    img {
+      width: 100%;
+      max-width: 100%;
+      max-height: 600px;
+      object-fit: cover;
+      transition: 0.5s transform ease;
+    }
+  }
+  &__overlay {
+    display: none;
+  }
+  &__tags {
     display: flex;
-    gap: $s-16px;
+    gap: $s-4px;
+    svg {
+      border-radius: 10px;
+    }
+  }
+  &__title {
+    text-transform: uppercase;
+    color: $color-primary;
+  }
+  &__desc--front {
+    color: $color-primary;
+  }
+  &:hover {
+    .portfolio-card__image {
+      img {
+        transform: scale(1.1);
+        filter: blur(5px);
+      }
+    }
+    .portfolio-card__overlay {
+      position: absolute;
+      display: block;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      text-transform: uppercase;
+      color: $color-primary;
+      font-weight: bold;
+    }
+  }
+}
+.portfolio__footer {
+  margin-top: $s-16px;
+  @include flex-center;
+  a {
+    @include btn-base;
+    padding: 0px $s-16px;
+  }
+}
+//// SWIPER
+.swiper-button-prev,
+.swiper-button-next {
+  // 1. Скрываем стандартную стрелку, которую генерирует Swiper
+  &::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  // 2. Настраиваем размер и позицию контейнера кнопки
+  width: 48px;
+  height: 48px;
+  background-color: rgba(255, 255, 255, 0.8); // Полупрозрачный фон (по желанию)
+  border-radius: 50%; // Делаем кнопку круглой
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  // Позиционирование (подстрой под свой дизайн)
+  top: 50%;
+  transform: translateY(-50%);
+
+  // 3. Стилизация твоего кастомного SVG
+  .custom-arrow {
+    width: 24px;
+    height: 24px;
+    // currentColor позволяет менять цвет стрелки через свойство color родителя
+    color: $color-primary;
+    transition:
+      color 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  // 4. Состояния: отключенная кнопка (когда некуда листать)
+  &.swiper-button-disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  // 5. Hover-эффект при наведении
+  &:hover:not(.swiper-button-disabled) {
+    background-color: $color-primary;
+
+    .custom-arrow {
+      color: #ffffff; // Стрелка становится белой
+      transform: scale(1.1); // Легкое увеличение
+    }
+  }
+}
+///// MODAL
+// ==========================================
+// МОДАЛЬНОЕ ОКНО ЗАКАЗА УСЛУГИ
+// ==========================================
+
+// 1. Затемнённый фон (Overlay)
+.modal-overlay {
+  position: fixed;
+  inset: 0; // Равносильно top: 0; right: 0; bottom: 0; left: 0;
+  background-color: rgba(25, 25, 29, 0.7); // Тёмный полупрозрачный фон
+  backdrop-filter: blur(4px); // Современный эффект размытия фона
+  z-index: 9999;
+
+  // Скрыто по умолчанию (используем opacity + visibility для анимации, а не display: none)
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+
+  // Состояние "Открыто" (добавляется через JS)
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  // 2. Контейнер для центрирования
+  .modal-container {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  // 3. Само белое окно с контентом
+  .modal-content {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 40px 30px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+    // Анимация лёгкого всплытия снизу
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+
+    // Когда модалка активна, окно встает на своё место
+    .is-active & {
+      transform: translateY(0);
+    }
+  }
+
+  // 4. Кнопка закрытия (крестик)
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: $color-primary; // Твой акцентный цвет
+    }
+  }
+
+  // 5. Типографика внутри модалки
+  .modal-title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    color: #19191d;
+  }
+
+  .modal-subtitle {
+    margin: 0 0 24px 0;
+    color: #666;
+    font-size: 14px;
+
+    strong {
+      color: $color-primary;
+    }
+  }
+
+  // 6. Стили полей формы
+  .form-group {
+    margin-bottom: 16px;
+    position: relative;
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 16px;
+      transition: border-color 0.2s ease;
+      background-color: #fff;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+
+      &.input-error {
+        border-color: #e74c3c; // Красная рамка при ошибке
+      }
+
+      &::placeholder {
+        color: #999;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-error {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      color: #e74c3c;
+      min-height: 18px; // Чтобы блок не прыгал при появлении ошибки
+    }
+  }
+
+  // 7. Статус отправки (Успех / Ошибка)
+  .form-status {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    display: none; // Скрыт по умолчанию
+
+    &--success {
+      display: block;
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    &--error {
+      display: block;
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  }
+
+  // 8. Кнопка отправки и лоадер
+  .btn--full {
+    width: 100%;
+    margin-top: 8px;
+    position: relative;
+
+    .btn-loader {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      &::after {
+        content: "";
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Анимация вращения для лоадера
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Блокируем прокрутку основной страницы, когда модалка открыта
+body.modal-open {
+  overflow: hidden;
+}
+//// SERVICE
+.service-card {
+  background: white;
+  border-radius: $radius;
+  border: 1px solid $color-primary;
+  overflow: hidden;
+  @include flex-column;
+  padding: $s-8px;
+  color: $color-text;
+  height: 600px;
+  max-height: 600px;
+  &__image {
+    width: 100%;
+    height: 300px;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  &__footer {
+    margin-top: auto;
+    @include flex-between;
+    a {
+      padding: 0px $s-8px;
+    }
+  }
+  &__title {
+    height: 72px;
+  }
+  &__price {
+    font-weight: bold;
+    margin-bottom: $s-16px;
+  }
+  &__desc {
+    flex: 2;
   }
 }
