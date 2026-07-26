@@ -160,7 +160,7 @@ function project_m_post_types() {
         'public'              => false,     // ← НЕПУБЛИЧНЫЙ
         'show_ui'             => true,
         'show_in_menu'        => true,
-        'supports'            => array('title', 'editor'),
+        'supports'            => array('title'),
         'menu_icon'           => 'dashicons-list-view',
         'has_archive'         => false,     // ← НЕТ АРХИВА
         'exclude_from_search' => true,

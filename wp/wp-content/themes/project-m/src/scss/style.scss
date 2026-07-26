@@ -515,12 +515,18 @@ body.modal-open {
   &__footer {
     margin-top: auto;
     @include flex-between;
+    flex-direction: column;
+    gap: $s-8px;
     a {
-      padding: 0px $s-8px;
+      width: 100%;
     }
   }
   &__title {
     height: 72px;
+    min-height: 72px;
+    h3 {
+      margin: $s-8px 0px;
+    }
   }
   &__price {
     font-weight: bold;
