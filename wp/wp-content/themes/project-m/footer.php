@@ -2,6 +2,46 @@
 
 <footer class="site-footer">
     <div class="container">
+        <div class="footer__container">
+            <div class="site-footer__logo">
+                <?php if (has_custom_logo()): ?>
+                    <?php the_custom_logo(); ?>
+                <?php else: ?>
+                    <a href="<?php echo home_url(); ?>"><?php bloginfo('name'); ?></a>
+                <?php endif; ?>
+            </div>
+            <nav class="site-footer__nav hidden-mobile">
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'main-menu',
+                    'container'      => false,
+                    'menu_class'     => 'site-nav',
+                    'fallback_cb'    => false,
+                ));
+                ?>
+            </nav>
+            <div class="site-footer__contacts">
+              <?php 
+                 $phone = get_settings_field('phone');
+                   if ($phone): ?>
+                     <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>">
+                      <?php echo esc_html($phone); ?>
+                    </a>
+              <?php endif; ?>
+              <div class="site-footer__socials">
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'social-menu',
+                    'container'      => false,
+                    'menu_class'     => 'social-menu',
+                    'walker'         => new Project_M_Social_Walker(),
+                    'fallback_cb'    => false,
+                ));
+                ?>
+              </div>
+            </div>
+                    <button class="btn btn--primary offcanvas__cta" data-modal="callback">Обсудить проект</button>
+        </div>
         <div class="site-footer__copyright">
             <p>&copy; <?php echo date('Y'); ?> <?php bloginfo('name'); ?></p>
         </div>

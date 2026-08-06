@@ -493,6 +493,9 @@ body.modal-open {
   overflow: hidden;
 }
 //// SERVICE
+.swiper-wrapper {
+  align-items: stretch;
+}
 .service-card {
   background: white;
   border-radius: $radius;
@@ -501,8 +504,10 @@ body.modal-open {
   @include flex-column;
   padding: $s-8px;
   color: $color-text;
-  height: 600px;
-  max-height: 600px;
+  //height: 600px;
+  //max-height: 600px;
+  height: 655px;
+  max-height: 655px;
   &__image {
     width: 100%;
     height: 300px;
@@ -536,3 +541,62 @@ body.modal-open {
     flex: 2;
   }
 }
+//// STEPS
+.steps {
+  &__grid {
+    @include grid-cards;
+  }
+}
+.step-card {
+  padding: $s-16px;
+  border: 1px solid $color-primary;
+  border-radius: $radius;
+  &__header {
+    @include flex-between;
+    align-items: flex-start;
+  }
+  &__number {
+    font-weight: bold;
+    //padding: $s-8px;
+    //border: 1px solid $color-primary;
+    //border-radius: 50%;
+  }
+  &__icon {
+    img {
+      width: $s-64px;
+      height: $s-64px;
+    }
+  }
+}
+//// FAQ
+.faq__container {
+  @include flex-column;
+  gap: $s-16px;
+}
+.faq-card {
+  @include padding($s-24px, $s-16px);
+  border-radius: $radius;
+  border: 1px solid $color-primary;
+  background-image: url("../img/icons8-плюс-50.png");
+  background-repeat: no-repeat;
+  background-size: $s-48px $s-48px;
+  background-position: 98% $s-24px;
+  color: $color-primary;
+  cursor: pointer;
+  &__question {
+    font-weight: bold;
+  }
+  &__answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.8s ease;
+  }
+}
+.faq-card.active {
+  border: 1px solid $color-bg-light;
+  background:
+    url("../img/icons8-close-50 (1).png") 98% 24px / 48px 48px no-repeat,
+    $color-bg-light;
+  color: $color-text;
+}
+//// FOOTER

@@ -287,6 +287,32 @@ if (modal && openBtns.length > 0) {
     }
   }
 }
+document.querySelector(".faq__container").addEventListener("click", (e) => {
+  const vopros = e.target.closest(".faq-card");
+  if (!vopros) return;
+
+  const isActive = vopros.classList.contains("active");
+  const answer = vopros.querySelector(".faq-card__answer");
+
+  // Закрываем все остальные открытые карточки
+  document.querySelectorAll(".faq-card.active").forEach((box) => {
+    if (box !== vopros) {
+      box.classList.remove("active");
+      const boxAnswer = box.querySelector(".faq-card__answer");
+      if (boxAnswer) boxAnswer.style.maxHeight = "0";
+    }
+  });
+
+  // Открываем или закрываем текущую
+  if (!isActive) {
+    vopros.classList.add("active");
+    // Вычисляем точную высоту контента для плавной анимации
+    answer.style.maxHeight = answer.scrollHeight + "px";
+  } else {
+    vopros.classList.remove("active");
+    answer.style.maxHeight = "0";
+  }
+});
 // ============================================
 // FIXED HEADER
 // ============================================

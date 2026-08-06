@@ -139,7 +139,7 @@ function project_m_post_types() {
             'edit_item'     => 'Редактировать вопрос',
         ),
         'public'      => true,          // ← ПУБЛИЧНЫЙ
-        'supports'    => array('title', 'editor'),
+        'supports'    => array('title'),
         'menu_icon'   => 'dashicons-editor-help',
         'has_archive' => true,          // ← ЕСТЬ АРХИВ /faq/
         'rewrite'     => array('slug' => 'faq'),
