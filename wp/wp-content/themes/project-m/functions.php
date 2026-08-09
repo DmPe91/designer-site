@@ -278,3 +278,61 @@ function localize_service_form_script() {
         'nonce' => wp_create_nonce('service_order_nonce')
     ));
 }
+
+// ============================================
+// ОБРАБОТКА БОЛЬШОЙ ФОРМЫ ОБРАТНОЙ СВЯЗИ (AJAX)
+// ============================================
+add_action('wp_ajax_submit_contact_form', 'handle_contact_form');
+add_action('wp_ajax_nopriv_submit_contact_form', 'handle_contact_form');
+
+function handle_contact_form() {
+    // 1. Проверка nonce (используем тот же, что и для модалки)
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'service_order_nonce')) {
+        wp_send_json_error(['message' => 'Ошибка безопасности. Обновите страницу.']);
+    }
+
+    // 2. Honeypot-защита
+    if (!empty($_POST['website_url'])) {
+        wp_send_json_error(['message' => 'Обнаружена подозрительная активность.']);
+    }
+
+    // 3. Получаем и очищаем данные (используем ?? '' для защиты от undefined)
+    $name = sanitize_text_field($_POST['name'] ?? '');
+    $contact = sanitize_text_field($_POST['contact'] ?? '');
+    $service = sanitize_text_field($_POST['service'] ?? 'Не указана');
+    $message = sanitize_textarea_field($_POST['message'] ?? '');
+
+    // 4. Валидация (для большой формы проверяем все 4 поля)
+    if (empty($name) || empty($contact) || empty($message)) {
+        wp_send_json_error(['message' => 'Пожалуйста, заполните все обязательные поля.']);
+    }
+
+    // 5. Формируем письмо
+    $to = get_option('admin_email'); 
+    $subject = 'Новая заявка с формы обратной связи: ' . $service;
+    
+    $body = "Получена новая развернутая заявка с сайта:\n\n";
+    $body .= "Имя: $name\n";
+    $body .= "Контакт: $contact\n";
+    $body .= "Интересующая услуга: $service\n";
+    $body .= "Сообщение: $message\n\n";
+    $body .= "---\n";
+    $body .= "Дата: " . current_time('mysql') . "\n";
+    $body .= "IP: " . $_SERVER['REMOTE_ADDR'];
+
+    $headers = array(
+        'Content-Type: text/plain; charset=UTF-8',
+        'From: ' . get_bloginfo('name') . ' <noreply@' . $_SERVER['HTTP_HOST'] . '>'
+    );
+
+    // 6. Отправляем письмо
+    if (wp_mail($to, $subject, $body, $headers)) {
+        wp_send_json_success([
+            'message' => 'Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в течение часа.'
+        ]);
+    } else {
+        wp_send_json_error([
+            'message' => 'Произошла ошибка при отправке. Пожалуйста, попробуйте позже.'
+        ]);
+    }
+}

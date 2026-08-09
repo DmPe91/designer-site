@@ -9,6 +9,14 @@
                 <?php else: ?>
                     <a href="<?php echo home_url(); ?>"><?php bloginfo('name'); ?></a>
                 <?php endif; ?>
+                
+                <button class="btn btn--primary js-open-modal" 
+                   data-modal="callback" 
+                   data-modal-type="general"
+                   data-modal-title="Обсудить проект"
+                   data-modal-subtitle="Оставьте заявку, и я свяжусь с вами">
+                     Обсудить проект
+                </button>
             </div>
             <nav class="site-footer__nav hidden-mobile">
                 <?php
@@ -24,7 +32,7 @@
               <?php 
                  $phone = get_settings_field('phone');
                    if ($phone): ?>
-                     <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>">
+                     <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>" class="tel">
                       <?php echo esc_html($phone); ?>
                     </a>
               <?php endif; ?>
@@ -40,28 +48,34 @@
                 ?>
               </div>
             </div>
-                    <button class="btn btn--primary offcanvas__cta" data-modal="callback">Обсудить проект</button>
         </div>
         <div class="site-footer__copyright">
             <p>&copy; <?php echo date('Y'); ?> <?php bloginfo('name'); ?></p>
+            <div class="pk">
+             <a href="/privacy-policy/">Политика конфедициальности</a>
+             <a href="/consent/">Cогласие на обработку персональных данных</a>
+            </div>
         </div>
     </div>
 </footer>
 <!-- Модальное окно заказа -->
 <div class="modal-overlay" id="orderModal" aria-hidden="true">
     <div class="modal-container">
-        <button class="modal-close" aria-label="Закрыть окно">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-        </button>
+       
         
         <div class="modal-content">
-            <h3 class="modal-title">Заказать услугу</h3>
-            <p class="modal-subtitle">Вы выбрали: <strong id="modal-service-name">...</strong></p>
+            <button class="modal-close" aria-label="Закрыть окно">
+               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+               </svg>
+            </button>
+            <h3 class="modal-title" id="modalTitle">Заказать услугу</h3>
+            <p class="modal-subtitle" id="modalSubtitle">Вы выбрали: <strong id="modal-service-name">...</strong></p>
             
             <form id="serviceOrderForm" class="service-form" novalidate>
                 <!-- Honeypot (скрытое поле для защиты от ботов) -->
+
+                <input type="hidden" name="action" value="submit_service_order">
                 <div style="position: absolute; left: -9999px;">
                     <input type="text" name="website_url" tabindex="-1" autocomplete="off">
                 </div>
@@ -78,6 +92,21 @@
 
                 <div class="form-group">
                     <textarea name="message" placeholder="Комментарий (необязательно)" rows="3"></textarea>
+                </div>
+
+
+                <!-- Чекбокс согласия -->
+                <div class="form-group form-group--checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="agreement" required>
+                        <span class="checkbox-text">
+                            Я согласен(а) на 
+                            <a href="/privacy-policy/" target="_blank">обработку персональных данных</a>
+                            и принимаю условия 
+                            <a href="/consent/" target="_blank">пользовательского соглашения</a>
+                        </span>
+                    </label>
+                    <span class="form-error"></span>
                 </div>
 
                 <!-- Скрытое поле для названия услуги -->

@@ -133,160 +133,228 @@ if (modal && openBtns.length > 0) {
   const body = document.body;
 
   console.log("Модалка инициализирована успешно!");
+}
+// Открытие модалки
+function openModal(serviceName, triggerElement) {
+  // 1. ЗАПОМИНАЕМ элемент, на который нажали
+  lastFocusedElement = triggerElement;
 
-  // Открытие модалки
-  function openModal(serviceName, triggerElement) {
-    // 1. ЗАПОМИНАЕМ элемент, на который нажали
-    lastFocusedElement = triggerElement;
+  modal.classList.add("is-active");
+  body.classList.add("modal-open");
+  modal.setAttribute("aria-hidden", "false");
 
-    if (serviceName) {
-      serviceNameDisplay.textContent = serviceName;
-      serviceNameInput.value = serviceName;
+  if (form) {
+    form.reset();
+  }
+  if (formStatus) {
+    formStatus.innerHTML = "";
+    formStatus.className = "form-status";
+  }
+}
+
+// Закрытие модалки
+function closeModal() {
+  modal.classList.remove("is-active");
+  body.classList.remove("modal-open");
+  modal.setAttribute("aria-hidden", "true");
+
+  // 2. ВОЗВРАЩАЕМ ФОКУС на кнопку, которая открыла модалку
+  if (lastFocusedElement) {
+    lastFocusedElement.focus();
+  }
+}
+
+openBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const modalType = btn.dataset.modalType || "service";
+    const serviceName = btn.dataset.service || "";
+    const customTitle = btn.dataset.modalTitle || "";
+    const customSubtitle = btn.dataset.modalSubtitle || "";
+
+    // ОТЛАДКА — проверь, что приходит
+    console.log("modalType:", modalType);
+    console.log("serviceName:", serviceName);
+    console.log("btn.dataset:", btn.dataset);
+
+    const title = document.getElementById("modalTitle");
+    const subtitle = document.getElementById("modalSubtitle");
+    const serviceNameEl = document.getElementById("modal-service-name");
+    const hiddenService = document.getElementById("form-service-name");
+
+    if (modalType === "general") {
+      // Режим «Обсудить проект»
+      title.textContent = customTitle || "Обсудить проект";
+      subtitle.style.display = "none";
+      hiddenService.value = "Обсудить проект";
+    } else {
+      // Режим «Заказать услугу»
+      title.textContent = customTitle || "Заказать услугу";
+      subtitle.style.display = "";
+      serviceNameEl.textContent = serviceName || "...";
+      console.log("Установили текст:", serviceNameEl.textContent);
+      hiddenService.value = serviceName;
     }
 
-    modal.classList.add("is-active");
-    body.classList.add("modal-open");
-    modal.setAttribute("aria-hidden", "false");
+    // Показать модалку
+    openModal("orderModal");
+  });
+});
 
-    if (form) {
-      form.reset();
-    }
+// Обработчики закрытия
+if (closeBtn) {
+  closeBtn.addEventListener("click", closeModal);
+}
+
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) {
+    closeModal();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal.classList.contains("is-active")) {
+    closeModal();
+  }
+});
+
+// ==========================================
+// УНИВЕРСАЛЬНАЯ ОТПРАВКА ЛЮБОЙ ФОРМЫ ЧЕРЕЗ AJAX
+// ==========================================
+const ajaxForms = document.querySelectorAll(".js-ajax-form");
+
+ajaxForms.forEach((form) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const btnText = submitBtn ? submitBtn.querySelector(".btn-text") : null;
+  const btnLoader = submitBtn ? submitBtn.querySelector(".btn-loader") : null;
+  const formStatus = form.querySelector(".form-status");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // 1. Очищаем предыдущие ошибки
+    form.querySelectorAll(".form-error").forEach((el) => (el.textContent = ""));
+    form
+      .querySelectorAll(".input-error")
+      .forEach((el) => el.classList.remove("input-error"));
     if (formStatus) {
       formStatus.innerHTML = "";
       formStatus.className = "form-status";
     }
-  }
 
-  // Закрытие модалки
-  function closeModal() {
-    modal.classList.remove("is-active");
-    body.classList.remove("modal-open");
-    modal.setAttribute("aria-hidden", "true");
+    // 2. Валидация (проверяем конкретные поля внутри ЭТОЙ формы)
+    const nameInput = form.querySelector('[name="name"]');
+    const contactInput = form.querySelector('[name="contact"]');
+    const agreementInput = form.querySelector('[name="agreement"]');
 
-    // 2. ВОЗВРАЩАЕМ ФОКУС на кнопку, которая открыла модалку
-    if (lastFocusedElement) {
-      lastFocusedElement.focus();
+    let hasError = false;
+
+    if (nameInput && !nameInput.value.trim()) {
+      showError(nameInput, "Введите имя");
+      hasError = true;
     }
-  }
 
-  // Обработчики открытия
-  openBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      const serviceName = btn.getAttribute("data-service");
-      // Передаём саму кнопку (btn) вторым аргументом
-      openModal(serviceName, btn);
-      console.log("Модалка сработала");
-    });
-  });
-
-  // Обработчики закрытия
-  if (closeBtn) {
-    closeBtn.addEventListener("click", closeModal);
-  }
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      closeModal();
+    if (contactInput && !contactInput.value.trim()) {
+      showError(contactInput, "Введите контакт");
+      hasError = true;
     }
-  });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("is-active")) {
-      closeModal();
+    if (agreementInput && !agreementInput.checked) {
+      showError(agreementInput, "Необходимо дать согласие");
+      hasError = true;
     }
-  });
 
-  // ==========================================
-  // ОТПРАВКА ФОРМЫ ЧЕРЕЗ AJAX
-  // ==========================================
-  if (form && submitBtn && formStatus) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    if (hasError) return;
 
-      document
-        .querySelectorAll(".form-error")
-        .forEach((el) => (el.textContent = ""));
-      formStatus.innerHTML = "";
-      formStatus.className = "form-status";
-
-      const name = form.querySelector('[name="name"]').value.trim();
-      const contact = form.querySelector('[name="contact"]').value.trim();
-
-      let hasError = false;
-
-      if (!name) {
-        showError(form.querySelector('[name="name"]'), "Введите имя");
-        hasError = true;
-      }
-
-      if (!contact) {
-        showError(form.querySelector('[name="contact"]'), "Введите контакт");
-        hasError = true;
-      }
-
-      if (hasError) return;
-
+    // 3. Блокируем кнопку и показываем лоадер
+    if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.querySelector(".btn-text").style.display = "none";
-      submitBtn.querySelector(".btn-loader").style.display = "inline";
+      if (btnText) btnText.style.display = "none";
+      if (btnLoader) btnLoader.style.display = "inline";
+    }
 
-      const formData = new FormData(form);
-      formData.append("action", "submit_service_order");
+    // 4. Собираем данные (action уже внутри formData благодаря скрытому полю!)
+    const formData = new FormData(form);
+    if (typeof serviceFormAjax !== "undefined" && serviceFormAjax.nonce) {
+      formData.append("nonce", serviceFormAjax.nonce);
+    }
 
-      if (typeof serviceFormAjax !== "undefined" && serviceFormAjax.nonce) {
-        formData.append("nonce", serviceFormAjax.nonce);
-      }
+    try {
+      const response = await fetch(serviceFormAjax.ajaxurl, {
+        method: "POST",
+        body: formData,
+      });
 
-      try {
-        const response = await fetch(serviceFormAjax.ajaxurl, {
-          method: "POST",
-          body: formData,
-        });
+      const data = await response.json();
 
-        const data = await response.json();
-
-        if (data.success) {
+      if (data.success) {
+        if (formStatus) {
           formStatus.textContent = data.data.message;
           formStatus.classList.add("form-status--success");
-          form.reset();
+        }
+        form.reset();
 
+        // 5. Если это форма внутри модалки, закрываем модалку через 3 сек
+        if (form.closest(".modal-overlay")) {
           setTimeout(() => {
             closeModal();
           }, 3000);
-        } else {
+        }
+      } else {
+        if (formStatus) {
           formStatus.textContent = data.data.message;
           formStatus.classList.add("form-status--error");
         }
-      } catch (error) {
-        console.error("Ошибка AJAX:", error);
+      }
+    } catch (error) {
+      console.error("Ошибка AJAX:", error);
+      if (formStatus) {
         formStatus.textContent =
           "Произошла ошибка. Пожалуйста, попробуйте позже.";
         formStatus.classList.add("form-status--error");
-      } finally {
+      }
+    } finally {
+      // 6. Разблокируем кнопку
+      if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.querySelector(".btn-text").style.display = "inline";
-        submitBtn.querySelector(".btn-loader").style.display = "none";
+        if (btnText) btnText.style.display = "inline";
+        if (btnLoader) btnLoader.style.display = "none";
       }
-    });
+    }
+  });
 
-    function showError(input, message) {
-      const errorSpan = input.parentElement.querySelector(".form-error");
-      if (errorSpan) {
-        errorSpan.textContent = message;
-      }
-      input.classList.add("input-error");
+  // Функция показа ошибки (локальная для каждой формы)
+  function showError(input, message) {
+    const formGroup = input.closest(".form-group");
+    const errorSpan = formGroup ? formGroup.querySelector(".form-error") : null;
 
+    if (errorSpan) {
+      errorSpan.textContent = message;
+    }
+    input.classList.add("input-error");
+
+    // Убираем ошибку при вводе
+    input.addEventListener(
+      "input",
+      () => {
+        input.classList.remove("input-error");
+      },
+      { once: true },
+    );
+
+    // Для чекбокса убираем ошибку при клике
+    if (input.type === "checkbox") {
       input.addEventListener(
-        "input",
+        "change",
         () => {
           input.classList.remove("input-error");
+          if (errorSpan) errorSpan.textContent = "";
         },
         { once: true },
       );
     }
   }
-}
+});
+//// FAQ
 document.querySelector(".faq__container").addEventListener("click", (e) => {
   const vopros = e.target.closest(".faq-card");
   if (!vopros) return;

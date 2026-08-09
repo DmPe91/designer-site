@@ -57,10 +57,14 @@
                 ?>
             </nav>
 
-            <!-- Кнопка CTA (десктоп) -->
-            <button class="btn btn--primary hidden-mobile" data-modal="callback">Обсудить проект</button>
+            <button class="btn btn--primary js-open-modal" 
+               data-modal="callback" 
+               data-modal-type="general"
+               data-modal-title="Обсудить проект"
+               data-modal-subtitle="Оставьте заявку, и я свяжусь с вами">
+                Обсудить проект
+            </button>
 
-            <!-- Бургер (только на мобильных) -->
             <button class="burger visible-mobile" aria-label="Открыть меню" aria-expanded="false">
                 <span class="burger__line"></span>
                 <span class="burger__line"></span>
@@ -105,7 +109,13 @@
                 ?>
             </div>
         </div>
-        <button class="btn btn--primary offcanvas__cta" data-modal="callback">Обсудить проект</button>
+        <button class="btn btn--primary js-open-modal" 
+          data-modal="callback" 
+          data-modal-type="general"
+          data-modal-title="Обсудить проект"
+          data-modal-subtitle="Оставьте заявку, и я свяжусь с вами">
+          Обсудить проект
+        </button>
     </div>
 
     <!-- Оверлей (затемнение фона при открытом offcanvas) -->

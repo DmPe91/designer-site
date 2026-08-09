@@ -57,6 +57,14 @@ get_header(); ?>
               <?php echo wpautop(esc_html($about_text)); ?>
             </div>
           <?php endif; ?>
+
+          <button class="btn btn--primary js-open-modal" 
+               data-modal="callback" 
+               data-modal-type="general"
+               data-modal-title="Обсудить проект"
+               data-modal-subtitle="Оставьте заявку, и я свяжусь с вами">
+                Обсудить проект
+          </button>
           
           <!-- Опыт работы -->
           <?php if ($about_experience): ?>
@@ -102,7 +110,17 @@ get_header(); ?>
       </div>
     </div>
   </section>
-  
+
+  <!-- Проекты -->
+<?php get_template_part('template-parts/portfolio'); ?>
+
+<!-- FORM -->
+ <?php get_template_part('template-parts/contact-form'); ?>
+
+<!-- FAQ -->
+<?php get_template_part('template-parts/faq'); ?>
+
+<?php wp_reset_postdata();?>
 </main>
 
 <?php get_footer(); ?>
