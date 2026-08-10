@@ -72,7 +72,7 @@
             <h3 class="modal-title" id="modalTitle">Заказать услугу</h3>
             <p class="modal-subtitle" id="modalSubtitle">Вы выбрали: <strong id="modal-service-name">...</strong></p>
             
-            <form id="serviceOrderForm" class="service-form" novalidate>
+            <form id="serviceOrderForm" class="service-form js-ajax-form" action="#" novalidate>
                 <!-- Honeypot (скрытое поле для защиты от ботов) -->
 
                 <input type="hidden" name="action" value="submit_service_order">

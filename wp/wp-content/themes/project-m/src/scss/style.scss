@@ -612,10 +612,6 @@ body.modal-open {
   color: $color-text;
 }
 //// FOOTER
-.site-footer {
-  @include margin-top($s-48px, $s-24px);
-  border-top: 1px solid $color-primary;
-}
 .footer__container {
   @include padding-y($s-48px, $s-24px);
   @include flex-between;
@@ -905,4 +901,8 @@ body.modal-open {
       color: #721c24;
     }
   }
+}
+///// CONTACT-FORM
+.contact-form-section {
+  @include margin-top($s-48px, $s-32px);
 }

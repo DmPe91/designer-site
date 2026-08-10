@@ -38,7 +38,7 @@
             </div>
             
             <!-- Правая часть: форма -->
-            <form id="contactForm" class="contact-form" novalidate>
+            <form id="contactForm" class="contact-form js-ajax-form" action="#" novalidate>
                 <div class="contact-form__row">
                     <div class="form-group">
                         <input type="text" name="name" placeholder="Ваше имя *" required>
