@@ -12,7 +12,6 @@ wp/wp-content/themes/*
 # Тема — зависимости и сборка (НЕ ОТСЛЕЖИВАТЬ)
 wp/wp-content/themes/project-m/node_modules/
 wp/wp-content/themes/project-m/dist/
-wp/wp-content/themes/project-m/package-lock.json
 
 # Системное
 .DS_Store
