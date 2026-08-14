@@ -193,7 +193,7 @@ $radius: 6px;
   gap: $s-16px;
   grid-template-columns: 1fr;
 
-  @media (min-width: 425px) {
+  @media (min-width: 600px) {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -401,27 +401,27 @@ $radius: 6px;
 .offcanvas {
   position: fixed;
   top: 0;
-  right: 0;
-  width: 320px;
-  max-width: 85vw;
+  left: 0;
+  width: 75vw;
+  //max-width: 85vw;
   height: 100vh;
   height: 100dvh; // для iOS
   background: #fff;
   z-index: 1000;
-  transform: translateX(100%);
+  transform: translateX(-100%);
   transition: transform 0.3s ease;
   overflow-y: auto;
   padding: $s-24px;
   display: flex;
   flex-direction: column;
-
+  background: $color-primary-hover;
   &.open {
     transform: translateX(0);
   }
 
   &__header {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-bottom: $s-24px;
   }
 
@@ -430,7 +430,7 @@ $radius: 6px;
     border: none;
     font-size: 32px;
     cursor: pointer;
-    color: $color-text;
+    color: $color-primary;
     line-height: 1;
   }
 
@@ -439,8 +439,20 @@ $radius: 6px;
   }
 
   &__contacts {
-    margin-top: auto;
-    margin-bottom: $s-16px;
+    //margin-top: auto;
+    //margin-bottom: $s-16px;
+    a {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: $s-16px;
+      color: $color-primary;
+      text-decoration: none;
+      @include flex-column();
+      gap: $s-16px;
+      &:hover {
+        color: $color-text;
+      }
+    }
   }
 
   &__phone {
@@ -462,7 +474,9 @@ $radius: 6px;
   list-style: none;
   padding: 0;
   margin: 0;
-
+  @include flex-column();
+  align-items: flex-start;
+  gap: $s-8px;
   li {
     border-bottom: 1px solid #eee;
   }
@@ -471,9 +485,12 @@ $radius: 6px;
     display: block;
     padding: $s-16px 0;
     text-decoration: none;
-    color: $color-text;
+    color: $color-primary;
     font-size: 18px;
     font-weight: 500;
+    &:hover {
+      color: $color-text;
+    }
   }
 }
 
@@ -481,9 +498,25 @@ $radius: 6px;
 .offcanvas-socials {
   display: flex;
   list-style: none;
+  justify-content: flex-start;
   gap: $s-16px;
   padding: 0;
   margin: 0;
+  a {
+    span {
+      display: none;
+    }
+    svg {
+      width: $s-32px;
+      height: $s-32px;
+      color: $color-primary;
+    }
+    &:hover {
+      svg {
+        color: $color-text;
+      }
+    }
+  }
 }
 
 // ============================================

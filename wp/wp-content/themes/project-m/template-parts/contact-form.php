@@ -17,7 +17,26 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                         </svg>
-                        <a href="tel:+79001234567">+7 (900) 123-45-67</a>
+                        <?php 
+                         $phone = get_settings_field('phone');
+                         if ($phone): ?>
+                           <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone); ?>">
+                             <?php echo esc_html($phone); ?>
+                           </a>
+                         <?php endif; ?>
+                    </div>
+
+                    <div class="contact-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        <?php 
+                         $phone2 = get_settings_field('phone_2');
+                         if ($phone2): ?>
+                           <a href="tel:<?php echo preg_replace('/[^0-9+]/', '', $phone2); ?>">
+                             <?php echo esc_html($phone2); ?>
+                           </a>
+                         <?php endif; ?>
                     </div>
                     
                     <div class="contact-item">
@@ -25,14 +44,25 @@
                             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                             <polyline points="22,6 12,13 2,6"/>
                         </svg>
-                        <a href="mailto:hello@example.com">hello@example.com</a>
+                        <?php 
+                         $mail = get_settings_field('email');
+                         if ($mail): ?>
+                           <a href="mailto:<?php echo esc_attr( $mail ); ?>">
+                             <?php echo esc_html($mail); ?>
+                           </a>
+                         <?php endif; ?>
                     </div>
                     
-                    <div class="contact-item">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                        </svg>
-                        <a href="https://t.me/username" target="_blank">@username в Telegram</a>
+                    <div class="contact-item social">
+                        <?php
+                    wp_nav_menu(array(
+                    'theme_location' => 'social-menu',
+                    'container'      => false,
+                    'menu_class'     => 'social-menu',
+                    'walker'         => new Project_M_Social_Walker(),
+                    'fallback_cb'    => false,
+                ));
+                ?>
                     </div>
                 </div>
             </div>
@@ -51,19 +81,27 @@
                 </div>
 
                 <input type="hidden" name="action" value="submit_contact_form">
-                
+                 <?php
+
+                $footer_services = get_posts(array(
+                   'post_type'      => 'service',
+                   'posts_per_page' => -1,
+                   'post_status'    => 'publish',
+                   'orderby'        => 'menu_order',
+                   'order'          => 'ASC',
+                ));
+                 if (!empty($footer_services)): ?>
                 <div class="form-group">
                     <select name="service" required>
-                        <option value="" disabled selected>Выберите услугу</option>
-                        <option value="Дизайн карточки">Дизайн карточки товара</option>
-                        <option value="Инфографика">Инфографика для маркетплейсов</option>
-                        <option value="Rich-контент">Rich-контент для Wildberries</option>
-                        <option value="Макет сайта">Макет сайта</option>
-                        <option value="Логотип">Логотип</option>
-                        <option value="Другое">Другое</option>
+                         <?php foreach ($footer_services as $post): 
+                          setup_postdata($post); ?>
+                          <option><?php the_title(); ?></option>
+                          <?php endforeach; ?>
                     </select>
                     <span class="form-error"></span>
                 </div>
+                <?php wp_reset_postdata(); ?>
+                  <?php endif; ?>
                 
                 <div class="form-group">
                     <textarea name="message" placeholder="Расскажите о проекте: что нужно сделать, сроки, бюджет" rows="5" required></textarea>

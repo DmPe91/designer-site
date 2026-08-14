@@ -12,7 +12,7 @@ get_header(); ?>
             <h1 class="faq-page__title h1">Часто задаваемые вопросы</h1>
             
             <?php if (have_posts()): ?>
-                <div class="faq-accordion">
+                <div class="faq__container">
                     <?php while (have_posts()): the_post(); 
                          $question = get_field('faq_question');
                          $answer = get_field('faq_answer'); // Твое имя поля

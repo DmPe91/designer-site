@@ -18,7 +18,7 @@
                      Обсудить проект
                 </button>
             </div>
-            <nav class="site-footer__nav hidden-mobile">
+            <nav class="site-footer__nav">
                 <?php
                 wp_nav_menu(array(
                     'theme_location' => 'main-menu',
@@ -28,6 +28,32 @@
                 ));
                 ?>
             </nav>
+             <div class="site-footer__services">
+               <?php
+
+                $footer_services = get_posts(array(
+                   'post_type'      => 'service',
+                   'posts_per_page' => -1,
+                   'post_status'    => 'publish',
+                   'orderby'        => 'menu_order',
+                   'order'          => 'ASC',
+                ));
+
+                if (!empty($footer_services)): ?>
+                  <ul class="site-footer__list">
+                   <?php foreach ($footer_services as $post): 
+                     setup_postdata($post); ?>
+                    <li>
+                      <a href="<?php the_permalink(); ?>">
+                       <?php the_title(); ?>
+                      </a>
+                    </li>
+                   <?php endforeach; ?>
+                  </ul>
+                 <?php wp_reset_postdata(); ?>
+                  <?php endif; ?>
+
+             </div>
             <div class="site-footer__contacts">
               <?php 
                  $phone = get_settings_field('phone');
